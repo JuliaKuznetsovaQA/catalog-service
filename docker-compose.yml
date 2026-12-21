@@ -1,0 +1,28 @@
+services:
+  catalog-db:
+    image: postgres:15
+    container_name: catalog_postgres
+    environment:
+      POSTGRES_DB: catalog_db
+      POSTGRES_USER: catalog_user
+      POSTGRES_PASSWORD: catalog_password
+    ports:
+      - "5434:5432"
+    volumes:
+      - catalog_postgres_data:/var/lib/postgresql/data
+
+  catalog-app:
+    build: .
+    container_name: catalog_app
+    ports:
+      - "8082:8082"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://catalog-db:5432/catalog_db
+      SPRING_DATASOURCE_USERNAME: catalog_user
+      SPRING_DATASOURCE_PASSWORD: catalog_password
+      APP_SEED_PRODUCTS_COUNT: 100000
+    depends_on:
+      - catalog-db
+
+volumes:
+  catalog_postgres_data:
